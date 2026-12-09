@@ -1,4 +1,4 @@
-\documentclass[a4paper, 12bp, twoside]{isee3in1}
+\documentclass[a4paper, 12bp]{isee3in1}
 %-----------------------------------------------------------------
 % global information
 %-----------------------------------------------------------------
@@ -26,25 +26,26 @@
 \makecover
 % 正文字体设置
 \globalmainfont
-% 课题信息页
-\cleardoublepage
+% 课题信息页（页码从 1 起算，使页眉显示论文题目）
+\clearpage
+\setcounter{page}{1}
 \pagestyle{infoPage}
 \include{contents/00_Info}
 % 目录页
-\cleardoublepage
+\clearpage
 \pagenumbering{Roman}
 \hypersetup{pageanchor=true}
 \pagestyle{indexPage}
 \tableofcontents
 \vspace{12pt}\noindent {\CJKfamily{simhei}\fontsize{12bp}{18bp}\bfseries \hspace{0.36em}《浙江大学本科生文献综述和开题报告考核表》}\vspace{6pt}
 % 正文部分
-\cleardoublepage
+\clearpage
 \pagenumbering{arabic}
 \pagestyle{mainPage}
 \include{contents/01_Review}
 \include{contents/02_Report}
 \include{contents/03_Translate}
 \include{contents/04_TransOriginal}
-\cleardoublepage
+\clearpage
 \include{contents/05_Eval}
 \end{document}

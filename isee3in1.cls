@@ -126,11 +126,11 @@ Test content. Test content. Test content. Test content. Test content. Test conte
 %-----------------------------------------------------------------
 % 多级标题设置
 \setcounter{secnumdepth}{4}
-% 学院各部分首页的标题上方留白不同。参数为从版心顶端量起的基线距离。
+% 各部分另起一页，标题上方留白统一。参数为从版心顶端量起的基线距离。
 \newlength{\iseeparttop}
 \setlength{\iseeparttop}{30.14bp}
 \newcommand{\iseepart}[2][30.14bp]{%
-    \cleardoublepage\setlength{\iseeparttop}{#1}%
+    \clearpage\setlength{\iseeparttop}{#1}%
     \section{#2}\setlength{\iseeparttop}{30.14bp}}
 \titleformat{\section}[block]{\centering\setfont{3}{1}\bfseries}{\chinese{section}、}{0pt}{\rule{0pt}{\iseeparttop}}
 \titleformat{\subsection}[block]{\setfont{3}{1}\bfseries}{\arabic{subsection}}{0.5em}{\rule{0pt}{22.34bp}}
