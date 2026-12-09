@@ -168,10 +168,17 @@ Test content. Test content. Test content. Test content. Test content. Test conte
 \newcommand{\iseeat}[3]{\put(#1bp,-#2bp){#3}}
 \newcommand{\iseeformsize}[1]{\fontsize{#1bp}{\fpeval{#1*1.3}bp}\selectfont}
 \newcommand{\iseeformrule}[4]{\iseeat{#1}{#2}{\rule{#3bp}{#4bp}}}
-\newcommand{\iseecoverrow}[5][211.37]{%
-    \iseeat{123.62}{#2}{{\bfseries\xeCJKsetup{CJKglue={\hskip0.12bp}}#4}}%
-    \iseeat{211.37}{#2}{\parbox[b]{246.05bp}{\centering\setlength{\baselineskip}{31.23bp}#5\par}}%
-    \iseeat{#1}{#3}{\rule{\dimexpr457.42bp-#1bp\relax}{0.48bp}}}
+% 封面信息栏：从第一栏基线起逐栏下排，栏距 38.64bp；内容换行时每多一行再下移 31.23bp。
+% 标签与内容最后一行对齐，下划线在基线下方 10.32bp，四栏等长。
+\newsavebox{\iseecoverbox}
+\newcommand{\iseecovery}{536.35}
+\newcommand{\iseecoverrow}[2]{%
+    \sbox{\iseecoverbox}{\parbox[b]{246.05bp}{\centering\setlength{\baselineskip}{31.23bp}#2\par}}%
+    \edef\iseecovery{\fpeval{\iseecovery + floor(\the\ht\iseecoverbox / 31.23bp) * 31.23}}%
+    \iseeat{123.62}{\iseecovery}{{\bfseries\xeCJKsetup{CJKglue={\hskip0.12bp}}#1}}%
+    \iseeat{211.37}{\iseecovery}{\usebox{\iseecoverbox}}%
+    \iseeat{211.37}{\fpeval{\iseecovery + 10.32}}{\rule{246.05bp}{0.48bp}}%
+    \edef\iseecovery{\fpeval{\iseecovery + 38.64}}}
 % Word 封面第一行采用分散对齐，每个字的起点按纸面坐标保留。
 \newcommand{\iseecoverchar}[2]{\iseeat{#1}{242.90}{\textcolor{black}{#2}}}
 \newcommand{\makecover}{%
@@ -186,10 +193,11 @@ Test content. Test content. Test content. Test content. Test content. Test conte
          \iseecoverchar{415.39}{计}\iseecoverchar{439.51}{）}%
          \iseeat{186.41}{305.33}{文献综述和\kern0pt 开题报告}}%
         \iseeformlatin\iseeformsize{15.96}%
-        \iseecoverrow{536.35}{546.67}{姓名与学号}{\StudentName\ \StudentID}%
-        \iseecoverrow{574.99}{585.19}{指导教师}{\Supervisor}%
-        \iseecoverrow{637.90}{648.22}{年级与专业}{\Grade\Major}%
-        \iseecoverrow[210.65]{679.06}{689.38}{所在学院}{\College}}%
+        \renewcommand{\iseecovery}{536.35}%
+        \iseecoverrow{姓名与学号}{\StudentName\ \StudentID}%
+        \iseecoverrow{指导教师}{\Supervisor}%
+        \iseecoverrow{年级与专业}{\Grade\Major}%
+        \iseecoverrow{所在学院}{\College}}%
     \clearpage}
 
 \newcommand{\iseescoregrid}{%
