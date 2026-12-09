@@ -1,15 +1,17 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{isee3in1}[2025/12/21 ZJU ISEE 3-in-1 report class]
+\ProvidesClass{isee3in1}[2026/12/09 ZJU ISEE 3-in-1 report class]
 %-----------------------------------------------------------------
 % load class options
 %-----------------------------------------------------------------
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{ctexart}}
 \ProcessOptions\relax
-\LoadClass{ctexart}
+\LoadClass[fontset=fandol]{ctexart}
 %-----------------------------------------------------------------
 % import packages
 %-----------------------------------------------------------------
 \RequirePackage{geometry}
+\RequirePackage{emptypage}
+\RequirePackage{eso-pic}
 \RequirePackage{graphicx}
 \RequirePackage{xcolor}
 \RequirePackage{setspace}
@@ -43,17 +45,27 @@
 % format settings
 %-----------------------------------------------------------------
 % 页边距
-\geometry{top=25.4mm,bottom=25.4mm,left=31.7mm,right=31.7mm}
+\geometry{papersize={595.32bp,841.92bp},top=72bp,bottom=72bp,
+          left=89.9bp,right=89.9bp,headheight=24bp,headsep=0.2bp,footskip=25.8bp}
 % 首行缩进
 \setlength{\parindent}{2em}
 % 全局行距1.5
 \onehalfspacing
 % 字体族
 \setmainfont{Times New Roman}
-% \defaultfontfeatures{Path=assets/fonts/}
-\setCJKmainfont[Path=assets/fonts/, AutoFakeBold={4.5}, AutoFakeSlant=0.2]{STFangsong.ttf} % 主要字体为华文仿宋
-\setCJKfamilyfont{simhei}{SimHei.ttf}[Path=assets/fonts/, AutoFakeBold={4}, AutoFakeSlant=0.2] % 黑体family
-\setCJKfamilyfont{simsun}{SimSun.ttc}[Path=assets/fonts/, AutoFakeBold={4}, AutoFakeSlant=0.2] % 宋体family
+% Word 的正文使用仿宋。优先使用可用的同名字体，缺失时保留上游自带的华文仿宋。
+\newcommand{\iseesetfangsong}[2]{%
+    \setCJKmainfont[AutoFakeBold=2.84645,AutoFakeSlant=0.2,#1]{#2}%
+    \newfontfamily\iseeformlatin[AutoFakeBold=2.84645,#1]{#2}}
+\IfFileExists{assets/fonts/Fangsong.ttf}
+    {\iseesetfangsong{Path=assets/fonts/}{Fangsong.ttf}}
+    {\IfFileExists{/Applications/Microsoft Word.app/Contents/Resources/DFonts/Fangsong.ttf}
+        {\iseesetfangsong{Path=/Applications/Microsoft Word.app/Contents/Resources/DFonts/}{Fangsong.ttf}}
+        {\IfFontExistsTF{FangSong}
+            {\iseesetfangsong{}{FangSong}}
+            {\iseesetfangsong{Path=assets/fonts/}{STFangsong.ttf}}}}
+\setCJKfamilyfont{simhei}{SimHei.ttf}[Path=assets/fonts/, AutoFakeBold=2.84645]
+\setCJKfamilyfont{simsun}{SimSun.ttc}[Path=assets/fonts/, AutoFakeBold=2.84645]
 % 图表设定
 \renewcommand{\thetable}{\arabic{subsection}.\arabic{table}}
 \renewcommand{\figurename}{\ptheadingfont{图}}
@@ -95,38 +107,38 @@ Test content. Test content. Test content. Test content. Test content. Test conte
 %-----------------------------------------------------------------
 % head&foot settings
 %-----------------------------------------------------------------
-% 设置自定义页眉页脚样式
-\fancypagestyle{infoPage}{
-    \fancyhf{}
-    \fancyhead[R]{\headfont \ProjectName}
-    \fancyfoot{} 
-}
-\fancypagestyle{indexPage}{
-    \fancyhf{}
-	\setcounter{page}{1}\pagenumbering{Roman}
-	\fancyhead[RO]{\headfont \ProjectName}
-    \fancyhead[LE]{\headfont{浙江大学本科生毕业论文（设计）}}
-	\fancyfoot[C]{\footfont \thepage}
-}
-\fancypagestyle{mainPage}{
-    \fancyhf{}
-	\setcounter{page}{1}\pagenumbering{arabic}
-	\fancyhead[RO]{\headfont \ProjectName}
-	\fancyhead[LE]{\headfont{浙江大学本科生毕业论文（设计）}}
-    \fancyfoot[C]{\footfont \thepage}
-}
+% 在带页眉的页面放置文字与横线。空白页的 empty 样式没有此页眉。
+\newcommand{\iseeheader}[1]{%
+    \AddToShipoutPictureFG*{\AtPageUpperLeft{%
+        \iseeat{#1}{68.64}{\makebox[\dimexpr\paperwidth-#1bp-#1bp+0.10bp\relax][\ifodd\c@page r\else l\fi]{%
+            \headfont{\ifodd\c@page\ProjectName\else 浙江大学本科生毕业论文（设计）\fi}}}%
+        \put(\dimexpr#1bp-1.44bp\relax,-72.96bp){%
+            \rule{\dimexpr\paperwidth-#1bp-#1bp+3bp\relax}{0.72bp}}}}}
+\newcommand{\iseeheaders}[1]{%
+    \fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+    \fancyhead[C]{\iseeheader{#1}}}
+\fancypagestyle{infoPage}{\iseeheaders{90.02}}
+\fancypagestyle{mainPage}{\iseeheaders{89.90}\fancyfoot[C]{{\footfont{\thepage}}}}
+\fancypagestyle{originalPage}{\iseeheaders{89.90}\fancyfoot[C]{\raisebox{15.6bp}{{\footfont{\thepage}}}}}
+\fancypagestyle{indexPage}{\iseeheaders{90.02}\fancyfoot[C]{\raisebox{15.6bp}{{\footfont{\thepage}}}}}
 %-----------------------------------------------------------------
 % heading settings
 %-----------------------------------------------------------------
 % 多级标题设置
 \setcounter{secnumdepth}{4}
-\titleformat{\section}[block]{\centering\setfont{3}{1}\bfseries}{\chinese{section}、}{0pt}{}
-\titleformat{\subsection}[block]{\setfont{3}{1}\bfseries}{\arabic{subsection}}{0.5em}{}
-\titleformat{\subsubsection}[block]{\setfont{-3}{1}\bfseries}{\arabic{subsection}.\arabic{subsubsection}}{0.5em}{}
+% 学院各部分首页的标题上方留白不同。参数为从版心顶端量起的基线距离。
+\newlength{\iseeparttop}
+\setlength{\iseeparttop}{30.14bp}
+\newcommand{\iseepart}[2][30.14bp]{%
+    \cleardoublepage\setlength{\iseeparttop}{#1}%
+    \section{#2}\setlength{\iseeparttop}{30.14bp}}
+\titleformat{\section}[block]{\centering\setfont{3}{1}\bfseries}{\chinese{section}、}{0pt}{\rule{0pt}{\iseeparttop}}
+\titleformat{\subsection}[block]{\setfont{3}{1}\bfseries}{\arabic{subsection}}{0.5em}{\rule{0pt}{22.34bp}}
+\titleformat{\subsubsection}[block]{\setfont{-3}{1}\bfseries}{\arabic{subsection}.\arabic{subsubsection}}{0.5em}{\rule{0pt}{21.55bp}}
 \titleformat{\paragraph}{\setfont{4}{1.5}\bfseries}{\arabic{subsection}.\arabic{subsubsection}.\arabic{paragraph}}{0.5em}{}
 % 设置段间距
-\titlespacing{\section}{0pt}{12pt}{6pt}
-\titlespacing{\subsection}{0pt}{8bp}{8bp}
+\titlespacing{\section}{0pt}{12pt}{9.42bp}
+\titlespacing{\subsection}{0pt}{8bp}{10.32bp}
 \titlespacing{\subsubsection}{0pt}{7.5bp}{7.5bp}
 \titlespacing{\paragraph}{0pt}{0bp}{0bp}
 %-----------------------------------------------------------------
@@ -138,44 +150,53 @@ Test content. Test content. Test content. Test content. Test content. Test conte
 \renewcommand{\thesubsection}{\arabic{subsection}}
 \renewcommand{\thesubsubsection}{\arabic{subsection}.\arabic{subsubsection}}
 \renewcommand{\theparagraph}{\arabic{subsection}.\arabic{subsubsection}.\arabic{paragraph}}
-\titlecontents{section}[2em]{\CJKfamily{simhei}\bfseries\setfont{-4}{1.5}}{\contentslabel{2em}}{}{\titlerule*[0.5pc]{$\cdot$}\contentspage}
-\titlecontents{subsection}[2.5em]{\setfont{-4}{1.5}}{\contentslabel{1em}}{}{\titlerule*[0.5pc]{$\cdot$}\contentspage}
-\titlecontents{subsubsection}[4.5em]{\setfont{-4}{1.5}}{\contentslabel{1.83em}}{}{\titlerule*[0.5pc]{$\cdot$}\contentspage}
-\titlecontents{paragraph}[5.5em]{\setfont{-4}{1.5}}{\contentslabel{2.67em}}{}{\titlerule*[0.5pc]{$\cdot$}\contentspage}
+\titlecontents{section}[2em]{\CJKfamily{simhei}\bfseries\setfont{-4}{1.5}}{\contentslabel{2em}}{}{\titlerule*[3bp]{.}\contentspage}
+\titlecontents{subsection}[23.16bp]{\setfont{-4}{1.5}}{\contentslabel{12.12bp}}{}{\titlerule*[3bp]{.}\contentspage}
+\titlecontents{subsubsection}[43.2bp]{\setfont{-4}{1.5}}{\contentslabel{21.24bp}}{}{\titlerule*[3bp]{.}\contentspage}
+\titlecontents{paragraph}[5.5em]{\setfont{-4}{1.5}}{\contentslabel{2.67em}}{}{\titlerule*[3bp]{.}\contentspage}
 %-----------------------------------------------------------------
 % cover
 %-----------------------------------------------------------------
-\newcommand{\makecover}{
-    \thispagestyle{empty}
-    \vspace*{12bp}
-    % 浙江大学
-    \begin{center}
-        \includegraphics[width=0.8\textwidth]{assets/figs/heading.png}
-    \end{center}
-    \vspace{17bp}
-    % 标题
-    \begin{center}
-        {\CJKfamily{simhei}\fontsize{24bp}{20pt}\selectfont\bfseries 
-            本\hspace{0.6em}科\hspace{0.6em}生\hspace{0.6em}毕\hspace{0.6em}业\hspace{0.6em}论\hspace{0.6em}文（设计） } \\[37bp]
-        {\CJKfamily{simhei}\fontsize{24bp}{20pt}\selectfont\bfseries 
-            文献综述和开题报告 }
-    \end{center}
-    \vspace{38bp}
-    % logo
-    \begin{center}
-        \includegraphics[width=0.22\textwidth]{assets/figs/logo.png}
-    \end{center}
-    \vspace{48bp}
-    % 个人信息
-    \newcommand{\infotext}[1]{{\fontsize{16bp}{20pt}\selectfont\bfseries {##1}}}
-    \newcommand{\infotextnobf}[1]{{\fontsize{16bp}{20pt}\selectfont {##1}}}
-    \newlength{\tempwidth}
-    \settowidth{\tempwidth}{\infotext{字字字字字字}}
-    \begin{center}
-        \makebox[\tempwidth][l]{\infotext{姓名与学号}}\underline{\makebox[7cm][c]{\infotextnobf{\StudentName\ \StudentID}}} \\[28bp]
-        \makebox[\tempwidth][l]{\infotext{指导教师}}\underline{\makebox[7cm][c]{\infotextnobf{\Supervisor}}} \\[28bp]
-        \makebox[\tempwidth][l]{\infotext{年级与专业}}\underline{\makebox[7cm][c]{\infotextnobf{\Grade\ \Major}}} \\[28bp]
-        \makebox[\tempwidth][l]{\infotext{所在学院}}\underline{\makebox[7cm][c]{\infotextnobf{\College}}} \\
-    \end{center}
-    \clearpage
-}
+% 固定表单使用 PDF 的 bp（1/72 英寸）。坐标从页面左上角量到文字基线。
+\newcommand{\iseeform}[1]{%
+    \thispagestyle{empty}%
+    \AddToShipoutPictureFG*{\AtPageUpperLeft{%
+        \begingroup\setlength{\unitlength}{1bp}%
+        \xeCJKsetup{PunctStyle=plain,CJKecglue={}}%
+        #1\endgroup}}%
+    \null}
+\newcommand{\iseeat}[3]{\put(#1bp,-#2bp){#3}}
+\newcommand{\iseeformsize}[1]{\fontsize{#1bp}{\fpeval{#1*1.3}bp}\selectfont}
+\newcommand{\iseeformrule}[4]{\iseeat{#1}{#2}{\rule{#3bp}{#4bp}}}
+\newcommand{\iseecoverrow}[5][211.37]{%
+    \iseeat{123.62}{#2}{{\bfseries\xeCJKsetup{CJKglue={\hskip0.12bp}}#4}}%
+    \iseeat{211.37}{#2}{\parbox[b]{246.05bp}{\centering\setlength{\baselineskip}{31.23bp}#5\par}}%
+    \iseeat{#1}{#3}{\rule{\dimexpr457.42bp-#1bp\relax}{0.48bp}}}
+% Word 封面第一行采用分散对齐，每个字的起点按纸面坐标保留。
+\newcommand{\iseecoverchar}[2]{\iseeat{#1}{242.90}{\textcolor{black}{#2}}}
+\newcommand{\makecover}{%
+    \iseeform{%
+        \iseeat{149.25}{187.5}{\includegraphics[width=306bp,height=76.5bp]{assets/figs/heading.png}}%
+        \iseeat{249.30}{453.70}{\includegraphics[clip,width=85.05bp,height=85.35bp]{assets/figs/logo.png}}%
+        {\CJKfamily{simhei}\iseeformsize{24}\bfseries
+         \xeCJKsetup{CJKglue={\hskip0.098bp}}%
+         \iseecoverchar{126.02}{本}\iseecoverchar{162.26}{科}\iseecoverchar{198.41}{生}%
+         \iseecoverchar{234.53}{毕}\iseecoverchar{270.77}{业}\iseecoverchar{306.89}{论}%
+         \iseecoverchar{343.03}{文}\iseecoverchar{367.15}{（}\iseecoverchar{391.27}{设}%
+         \iseecoverchar{415.39}{计}\iseecoverchar{439.51}{）}%
+         \iseeat{186.41}{305.33}{文献综述和\kern0pt 开题报告}}%
+        \iseeformlatin\iseeformsize{15.96}%
+        \iseecoverrow{536.35}{546.67}{姓名与学号}{\StudentName\ \StudentID}%
+        \iseecoverrow{574.99}{585.19}{指导教师}{\Supervisor}%
+        \iseecoverrow{637.90}{648.22}{年级与专业}{\Grade\Major}%
+        \iseecoverrow[210.65]{679.06}{689.38}{所在学院}{\College}}%
+    \clearpage}
+
+\newcommand{\iseescoregrid}{%
+    \@for\iseex:=181.82,266.93,344.83,420.55,488.38\do{%
+        \iseeformrule{\iseex}{611.71}{0.48}{63.84}}%
+    \@for\iseey:=548.35,580.03,611.71\do{%
+        \iseeformrule{181.82}{\iseey}{307.04}{0.48}}}
+\newcommand{\iseescorecolumn}[3]{%
+    \iseeat{#1}{559.99}{#2}%
+    \iseeat{#1}{575.59}{占（#3\%）}}

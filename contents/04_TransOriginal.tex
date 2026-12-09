@@ -1,7 +1,12 @@
-\cleardoublepage
-\section{外文原文}
+\iseepart{外文原文}
 
-\bullshit
+\pagestyle{originalPage}
 
-\cleardoublepage
-\includepdf[pages=-]{contents/attention1.pdf}
+% 首页随标题一起排入，后续页按原顺序插入。替换为自己的 PDF 即可。
+\newcommand{\OriginalFile}{contents/attention1.pdf}
+\noindent\makebox[\linewidth][c]{\includegraphics[
+    page=1,width=\linewidth,height=.90\textheight,keepaspectratio
+]{\OriginalFile}}
+\ifnum\XeTeXpdfpagecount "\OriginalFile" >1\relax
+    \includepdf[pages=2-,noautoscale,width=\textwidth,height=\textheight,keepaspectratio,pagecommand={\thispagestyle{originalPage}}]{\OriginalFile}
+\fi
